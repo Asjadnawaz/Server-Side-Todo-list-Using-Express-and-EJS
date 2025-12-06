@@ -1,0 +1,35 @@
+<style>
+  .navbar-gradient {
+    /* A very dark, near-black purple background */
+    background: linear-gradient(to right, #0f0c29, #302b63, #24243e);
+    padding: 1.2rem 1rem;
+    text-align: center;
+    box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.5);
+    /* Subtle fade-in animation */
+    opacity: 1;
+    animation: fadeIn 0.8s ease-out forwards;
+  }
+
+  .navbar-gradient h2 {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 2rem;
+    font-weight: 900; /* Black weight (very bold) */
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    
+    /* The Magic: Making text a gradient */
+    background: white;
+    background-size: 200% auto; /* Allows gradient to move */
+    color: transparent; /* Hide actual text color */
+    -webkit-background-clip: text; /* Clip background to text shape */
+    background-clip: text;
+    
+    transition: all 0.4s ease;
+  }
+
+</style>
+
+<nav class="navbar-gradient">
+    <h2>Todo App</h2>
+</nav>

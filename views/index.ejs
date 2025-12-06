@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= pageTitle %></title>
+    <style>
+        /* --- 1. Global Reset & Variables --- */
+        :root {
+            --primary: #4f46e5;      
+            --primary-dark: #4338ca;
+            --accent: #818cf8;
+            --bg-color: #f3f4f6;     
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --danger: #ef4444;
+            --success: #10b981; /* Green for success */
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            scroll-behavior: smooth; 
+        }
+
+        .container { 
+            max-width: 700px; 
+            margin: 40px auto; 
+            padding: 0 20px;
+        }
+
+        h3 { 
+            font-size: 1.1rem; 
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+            margin-bottom: 15px; 
+            font-weight: 700;
+        }
+
+        hr { border: 0; height: 1px; background: #e5e7eb; margin: 30px 0; }
+
+        /* --- Input Form --- */
+        .input-group {
+            display: flex;
+            gap: 15px;
+            background: var(--white);
+            padding: 10px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+        }
+
+        .input-group:focus-within {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+            outline: 2px solid var(--accent);
+        }
+
+        input[type="text"] { 
+            flex: 1;
+            padding: 15px 20px; 
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            background: transparent;
+            outline: none;
+        }
+
+        .btn-add { 
+            padding: 12px 30px; 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white); 
+            border: none; 
+            border-radius: 12px;
+            cursor: pointer; 
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-add:hover { 
+            transform: translateY(-1px);
+            box-shadow: 0 8px 15px rgba(79, 70, 229, 0.4);
+            filter: brightness(1.1);
+        }
+
+        /* --- List Items --- */
+        ul { list-style: none; }
+
+        li { 
+            background: var(--white);
+            margin: 15px 0; 
+            padding: 20px 25px;
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            transition: all 0.5s ease; /* Transition for the delete animation */
+            position: relative;
+            overflow: hidden;
+        }
+
+        li:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* The Animated Bottom Line */
+        li::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--primary));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        li:hover::after { transform: scaleX(1); }
+
+        li span { 
+            color: var(--text-dark); 
+            font-weight: 700; 
+            font-size: 16px;
+            word-break: break-word; 
+        }
+
+        /* --- ANIMATION CLASS (Triggered by JS) --- */
+        /* This class is added when the user clicks delete */
+        li.completed-animation {
+            background-color: var(--success) !important; /* Turn Green */
+            transform: translateX(100px); /* Slide Right */
+            opacity: 0; /* Fade Out */
+        }
+        
+        /* Change text color during animation for better contrast */
+        li.completed-animation span {
+            color: white;
+        }
+
+        /* --- Delete Button --- */
+        .delete-btn { 
+            background: #fee2e2 !important; 
+            color: var(--danger) !important; 
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 14px;
+            margin-left: 15px;
+            transition: all 0.2s;
+            position: relative;
+            z-index: 2;
+        }
+
+        .delete-btn:hover { 
+            background: var(--danger) !important;
+            color: var(--white) !important;
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+        }
+
+        .empty-state { 
+            text-align: center; 
+            padding: 50px;
+            background: #fff;
+            border-radius: 16px;
+            border: 2px dashed #e5e7eb;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <%- include('partials/nav') %>
+
+    <div class="container">
+        <h3>Create New Task</h3>
+
+        <form action="/add" method="POST" class="input-group">
+            <input type="text" name="taskInput" placeholder="What needs to be done?" required autocomplete="off">
+            <button type="submit" class="btn-add">Add Task</button>
+        </form>
+
+        <hr>
+
+        <h3>My Tasks</h3>
+        
+        <ul>
+            <% if (tasks.length === 0) { %>
+                <div class="empty-state">
+                    <p>No tasks yet. Start by adding one above!</p>
+                </div>
+            <% } else { %>
+
+                <% tasks.map((item) => { %>
+                    <li>
+                        <span><%= item %></span>
+
+                        <form action="/delete" method="POST" style="display:inline;" class="delete-form">
+                            <input type="hidden" name="taskName" value="<%= item %>">
+                            <button type="submit" class="delete-btn">✕</button>
+                        </form>
+                    </li>
+                <% }) %>
+
+            <% } %>
+        </ul>
+    </div>
+
+    <script>
+        // 1. Select all delete forms
+        const deleteForms = document.querySelectorAll('.delete-form');
+
+        // 2. Loop through each form and add a submit listener
+        deleteForms.forEach(form => {
+            form.addEventListener('submit', function(e) {
+                // A. Stop the form from submitting immediately
+                e.preventDefault(); 
+
+                // B. Find the parent <li> element
+                const listItem = this.closest('li');
+
+                // C. Add the CSS class that turns it green and fades it out
+                listItem.classList.add('completed-animation');
+
+                // D. Wait for animation (500ms), then submit the form manually
+                setTimeout(() => {
+                    this.submit(); 
+                }, 500); // 500ms matches the CSS transition time
+            });
+        });
+    </script>
+
+</body>
+</html>
